@@ -2,11 +2,10 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Pause, Play, SkipForward, X, RotateCcw, Maximize, Volume2, Check, Clock, Flame, Layers, Timer as TimerIcon, RefreshCw } from 'lucide-react'
 import AppLayout from '../components/AppLayout.jsx'
-import Thumb from '../components/Thumb.jsx'
+import MoveVisual from '../components/MoveVisual.jsx'
 import { getProgram, getPrograms } from '../data/programs.js'
 import { getProfile } from '../lib/profile.js'
 import { adaptPhases } from '../lib/personalize.js'
-import { slugify } from '../lib/slug.js'
 import { buildSteps, fmt } from '../lib/steps.js'
 import { unlockAudio, beep } from '../lib/beep.js'
 import { addSession } from '../lib/history.js'
@@ -48,7 +47,7 @@ export default function Player() {
   function save(completed) {
     if (r.current.ended) return
     r.current.ended = true
-    if (r.current.elapsed >= 30 || completed) addSession({ slug: program.slug, title: program.title, kcal: Math.round(r.current.kcal), seconds: Math.round(r.current.elapsed), completed })
+    if (r.current.elapsed >= 30 || completed) addSession({ slug: program.slug, title: program.title, kcal: Math.round(r.current.kcal), seconds: Math.round(r.current.elapsed), completed, weightKg: Math.round(kg) })
     worker.current?.postMessage('stop')
     setRunning(false); setEnded({ completed }); setConfirmEnd(false)
   }
@@ -145,9 +144,7 @@ export default function Player() {
         <div className="p-grid">
           <div className="stack">
             <section className="panel stage">
-              {program.videoUrl
-                ? <video className="thumb-img stage-thumb" src={program.videoUrl} autoPlay loop muted playsInline />
-                : <Thumb className="stage-thumb" index={workNo} src={shownMove ? `/images/moves/${slugify(shownMove.name)}.jpg` : undefined} alt={shownMove?.name} />}
+              <MoveVisual name={shownMove?.name} playing={!started || running} />
               <div className="stage-over">
                 <span className={'phase-tag' + (isRest ? ' rest' : '')}>{isRest ? 'Istirahat' : step.phaseName}</span>
                 {nextWork && <div className="next"><small>Berikutnya</small><b>{nextWork.name}</b>{isRest && <em>Mulai dalam {fmt(remaining / 1000)}</em>}</div>}

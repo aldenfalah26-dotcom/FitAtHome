@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom'
 import { Search, Play, Bookmark, SlidersHorizontal, RotateCcw, Sparkles, Zap, ListChecks } from 'lucide-react'
 import AppLayout from '../components/AppLayout.jsx'
 import Thumb from '../components/Thumb.jsx'
-import { getPrograms } from '../data/programs.js'
+import MoveVisual from '../components/MoveVisual.jsx'
+import { getPrograms, getPhases } from '../data/programs.js'
 import { personalize } from '../lib/personalize.js'
 import { getUser } from '../lib/auth.js'
 import { getSaved, toggleSaved } from '../lib/saved.js'
@@ -16,6 +17,24 @@ const focuses = ['Semua', 'HIIT & Kardio', 'Kekuatan Inti', 'Bakar Lemak', 'Mobi
 
 function Chips({ options, value, onChange }) {
   return <div className="chips">{options.map(o => <button key={o} type="button" className={value === o ? 'on' : ''} aria-pressed={value === o} onClick={() => onChange(o)}>{o}</button>)}</div>
+}
+// Gerakan wakil program untuk kartu katalog. Data contoh memakai urutan gerakan yang sama untuk semua program,
+// jadi wakilnya dipilih menurut tema program; program baru dari admin dipilih lewat fokusnya.
+const HERO_BY_SLUG = {
+  'hiit-kardio-pembakar-kalori': 'Jumping Jacks',
+  'penguatan-otot-perut-inti': 'Plank dari Lutut',
+  'tabata-extreme-challenge': 'Explosive Burpees',
+  'morning-flow-core-activation': 'Arm Circles & Rotasi Bahu',
+  'explosive-lower-body-calisthenics': 'Power Squat Jumps',
+  'total-mobility-posture-correction': 'Seated Hamstring & Calf Stretch',
+}
+const HERO_BY_FOCUS = [['Mobilitas', 'Arm Circles & Rotasi Bahu'], ['Kekuatan Inti', 'Plank dari Lutut'], ['HIIT & Kardio', 'Jumping Jacks'], ['Bakar Lemak', 'Power Squat Jumps']]
+const heroMove = p => {
+  if (HERO_BY_SLUG[p.slug]) return HERO_BY_SLUG[p.slug]
+  const hit = HERO_BY_FOCUS.find(([f]) => (p.focus || []).includes(f))
+  if (hit) return hit[1]
+  const ph = getPhases(p)
+  return ((ph.find(f => f.id === 2) || ph[0])?.moves || [])[0]?.name
 }
 
 export default function Catalog() {
@@ -91,7 +110,9 @@ export default function Catalog() {
         <div className="card-grid">
           {list.map((p, i) => (
             <article key={p.slug} className="pcard">
-              <div className="pcard-img"><Thumb index={i} src={p.imageUrl || `/images/programs/${p.slug}.jpg`} alt={p.title} />
+              <div className="pcard-img">{p.imageUrl
+                ? <Thumb index={i} src={p.imageUrl} alt={p.title} />
+                : <div className="pcard-anim"><MoveVisual name={heroMove(p)} /></div>}
                 <span className={'lvl ' + p.level.toLowerCase()}>{p.level}</span><span className="noeq">Tanpa alat</span>
                 <span className="cnt"><ListChecks size={12} /> {p.count}</span></div>
               <h3>{p.title}</h3>

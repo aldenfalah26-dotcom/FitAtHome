@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { Play, Bookmark, CalendarPlus, Square, Layers, Droplets, ShieldAlert } from 'lucide-react'
 import AppLayout from '../components/AppLayout.jsx'
-import Thumb from '../components/Thumb.jsx'
+import MoveVisual from '../components/MoveVisual.jsx'
 import { getProgram, equipment } from '../data/programs.js'
 import { getProfile } from '../lib/profile.js'
 import { adaptPhases, estimate, describeAdaptations } from '../lib/personalize.js'
@@ -76,7 +76,7 @@ export default function ProgramDetail() {
               <header className={'phase-h ' + ph.tone}><b>Fase {ph.id}: {ph.name}</b><span className="muted small">{ph.note}</span><span className="small total">{ph.total}</span></header>
               {ph.moves.map(m => { n += 1; return (
                 <div key={m.name} className="move">
-                  <Thumb index={n} className="move-thumb" src={`/images/moves/${slugify(m.name)}.jpg`} alt={m.name} />
+                  <div className="move-thumb move-thumb-anim"><MoveVisual name={m.name} /></div>
                   <div className="move-body">
                     <div className="row"><h3>{m.name} {m.adapted && <span className="lvl menengah">Disesuaikan</span>} {m.max && <span className="lvl lanjutan">Maksimal</span>}</h3><b className={'secs ' + ph.tone}>{m.secs} {m.rest && <small>/ {m.rest}</small>}</b></div>
                     <p className="small muted">{m.muscles}{m.adapted ? ` · pengganti ${m.origName}` : ''}</p>
