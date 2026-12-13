@@ -12,6 +12,7 @@ import Profile from './pages/Profile.jsx'
 import Onboarding from './pages/Onboarding.jsx'
 import InfoPage from './pages/InfoPage.jsx'
 import Placeholder from './pages/Placeholder.jsx'
+import Verify from './pages/Verify.jsx'
 import RequireAuth from './components/RequireAuth.jsx'
 
 export default function App() {
@@ -20,6 +21,7 @@ export default function App() {
       <Route path="/" element={<Landing />} />
       <Route path="/daftar" element={<Register />} />
       <Route path="/masuk" element={<Login />} />
+      <Route path="/verifikasi" element={<Verify />} />
       <Route path="/privasi" element={<InfoPage kind="privasi" />} />
       <Route path="/syarat" element={<InfoPage kind="syarat" />} />
       <Route path="/bantuan" element={<InfoPage kind="bantuan" />} />

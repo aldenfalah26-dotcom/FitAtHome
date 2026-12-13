@@ -1,8 +1,22 @@
-// Autentikasi contoh (mock) berbasis localStorage. Ganti dengan JWT dari backend nanti.
+// Sesi login: token JWT dari backend + data ringkas pengguna.
 const KEY = 'fitathome:user'
-export const ADMIN_DEMO = { email: 'admin@fitathome.id', sandi: 'admin123' }
+const TOKEN = 'fitathome:token'
+const OWNER = 'fitathome:owner'
+const DATA = ['profile', 'history', 'saved', 'schedule', 'session'].map(k => 'fitathome:' + k)
+
+export const getToken = () => localStorage.getItem(TOKEN)
 export function getUser() {
-  try { const u = JSON.parse(localStorage.getItem(KEY)); return u ? { role: 'member', ...u } : null } catch { return null }
+  try { return getToken() ? JSON.parse(localStorage.getItem(KEY)) : null } catch { return null }
 }
 export const setUser = u => localStorage.setItem(KEY, JSON.stringify(u))
-export const logout = () => localStorage.removeItem(KEY)
+export function setSession({ token, user }) {
+  // Data latihan tersimpan per browser: bersihkan bila yang masuk akun lain.
+  if (localStorage.getItem(OWNER) !== user.email) DATA.forEach(k => localStorage.removeItem(k))
+  localStorage.setItem(OWNER, user.email)
+  localStorage.setItem(TOKEN, token)
+  setUser(user)
+}
+export function logout() {
+  localStorage.removeItem(TOKEN)
+  localStorage.removeItem(KEY)
+}
