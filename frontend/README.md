@@ -22,9 +22,8 @@ React + Vite + React Router. Data masih contoh (mock) dan tersimpan di browser (
 | /profil | Profil dan target | login |
 | /admin | Kelola program | admin |
 
-## Akun contoh
-- Anggota: email apa saja dan sandi apa saja (mock).
-- Admin: `admin@fitathome.id` / `admin123`
+## Akun
+Daftar lewat /daftar lalu masukkan kode OTP. Akun admin diatur lewat `ADMIN_EMAIL` dan `ADMIN_PASSWORD` di `backend/.env`. Jalankan backend (`cd backend && npm run dev`) bersamaan dengan frontend.
 
 ## Foto dan video
 Lihat `public/images/README.txt` untuk nama berkas foto yang dibaca otomatis. Jika berkas belum ada, tampil placeholder.

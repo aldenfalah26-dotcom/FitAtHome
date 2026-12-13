@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { User, Mail, Lock, ArrowRight, Flame, Dumbbell, Move, Check, ListChecks, BarChart3, Sparkles } from 'lucide-react'
 import AuthLayout from '../components/AuthLayout.jsx'
 import Field from '../components/Field.jsx'
-import { setUser } from '../lib/auth.js'
+import { api } from '../lib/api.js'
 
 const goals = [
   { id: 'bakar-lemak', icon: Flame, title: 'Bakar lemak', sub: 'Fat loss intensif' },
@@ -47,7 +47,9 @@ export default function Register() {
   const set = k => e => setForm(f => ({ ...f, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }))
   const toggle = id => setPicked(p => (p.includes(id) ? p.filter(x => x !== id) : [...p, id]))
 
-  function submit(e) {
+  const [busy, setBusy] = useState(false)
+
+  async function submit(e) {
     e.preventDefault()
     const er = {}
     if (form.nama.trim().length < 3) er.nama = 'Isi nama lengkap minimal 3 karakter.'
@@ -57,9 +59,15 @@ export default function Register() {
     if (!form.agree) er.agree = 'Setujui syarat layanan untuk melanjutkan.'
     setErrors(er)
     if (Object.keys(er).length) return
-    // Mock: simpan di browser. Ganti dengan panggilan REST API saat backend siap.
-    setUser({ nama: form.nama.trim(), email: form.email, goals: picked, role: 'member' })
-    nav('/onboarding')
+    setBusy(true)
+    try {
+      const data = await api('/auth/register', { nama: form.nama, email: form.email, sandi: form.sandi, goals: picked })
+      nav('/verifikasi', { state: { email: data.email } })
+    } catch (err) {
+      setErrors({ email: err.message })
+    } finally {
+      setBusy(false)
+    }
   }
 
   return (
@@ -98,7 +106,7 @@ export default function Register() {
         </label>
         {errors.agree && <p className="field-error" role="alert">{errors.agree}</p>}
 
-        <button className="btn btn-primary btn-lg btn-block" type="submit">Buat akun & mulai latihan <ArrowRight size={18} /></button>
+        <button className="btn btn-primary btn-lg btn-block" type="submit" disabled={busy}>Buat akun & mulai latihan <ArrowRight size={18} /></button>
       </form>
       <p className="switch">Sudah punya akun? <Link to="/masuk" className="accent">Masuk di sini</Link></p>
     </AuthLayout>
